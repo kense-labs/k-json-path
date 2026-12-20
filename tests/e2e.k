@@ -7,5 +7,6 @@ fn main() {
     assert(json_path::path_diagnostic(json_path::select_nodes(src, "$", 2, out, p, off)) == "depth limit" && p[..] == "/中/0" && out.len == 2);
     var again: json_path::Match[>..] = [];
     assert(json_path::select_nodes(src, "$[\"\\u4e2d\"][1].x", 3, again, p, off) == 0 && again.len == 1 && again[0].start == out[1].start);
+    var s4: json_path::Match[>..] = []; assert(json_path::select_nodes("{\"x\":\"😀\"}", "$.x", 3, s4, p, off) == 0 && s4.len == 1);
     print("E2E OK");
 }
