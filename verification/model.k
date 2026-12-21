@@ -1,8 +1,10 @@
 import std;
 import json_path from "..";
+
 fn law(index: i64, expected: bool, actual: bool, post: bool) {
     print(index, " ", if expected { 1 } else { 0 }, " ", if actual { 1 } else { 0 }, " ", if post { 1 } else { 0 });
 }
+
 fn main() {
     var k = 0;
     for len in 6 {
@@ -16,4 +18,6 @@ fn main() {
             law(k, limit >= 2, rc == 0, ok); k += 1;
         } }
     }
+    let cnt, rc = json_path::count_matches("{\"a\":[1,2,3]}", "$.a[*]", 4);
+    law(k, true, rc == 0 && cnt == 3, json_path::is_valid_query("$.a[*]") && json_path::exists("{\"a\":[1,2,3]}", "$.a[2]", 4));
 }

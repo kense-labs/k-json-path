@@ -2,6 +2,12 @@
 
 All notable changes to `k-json-path` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `is_valid_query`, `select_first`, `exists`, and `count_matches`.
+- Inlined hot-path selector helpers (`initial`, `step`).
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

@@ -1,15 +1,16 @@
-# 路径查询接口草案
+# `json_path` API
 
-建议导入名为 `json_path`。以下为讨论用伪签名，未承诺 K ABI。
+Namespace: `json_path`
 
-```text
-select_nodes(input, options) -> Result
-path_diagnostic(error) -> Diagnostic
-```
+## Types
 
-| 契约 | 含义 |
-| --- | --- |
-| 输入 | 文档节点与选项，首个夹具使用「为路径查询构造最小有效文档节点与选项，调用 select_nodes。对照组覆盖对象、数组、空值和 Unicode 键」 |
-| 成功 | 返回节点或结构化错误，可按[验收用例](ACCEPTANCE.md)复核 |
-| 失败 | 保留错误分类和出错上下文。嵌套超限时终止并报告路径 |
-| 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+- `struct Match { start: i64, stop: i64 }`
+
+## Public Functions
+
+- `path_diagnostic(rc: i64) -> const u8[:]` — Returns a human-readable error message for status code `rc`.
+- `is_valid_query(query: const u8[:]) -> bool` — Validates JSONPath query syntax (`$`, `.key`, `["key"]`, `[idx]`, `[*]`, `.*`).
+- `select_nodes(src: const u8[:], query: const u8[:], limit: i64, out: Match[>..]&, path: u8[>..]&, offset: i64&) -> i64` — Evaluates `query` against JSON `src` with nesting limit `limit`, appending matching byte spans to `out`.
+- `select_first(src: const u8[:], query: const u8[:], limit: i64) -> i64, i64, i64` — Returns `(start, stop, rc)` for the first matching node, or `(-1, -1, rc)`.
+- `exists(src: const u8[:], query: const u8[:], limit: i64) -> bool` — Returns `true` if `query` matches at least one node in `src`.
+- `count_matches(src: const u8[:], query: const u8[:], limit: i64) -> i64, i64` — Returns `(count, rc)` for all nodes matching `query`.

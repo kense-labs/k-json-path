@@ -1,10 +1,14 @@
 namespace json_path;
 import std;
 import .internal.tree;
+
 struct Match { start: i64, stop: i64 }
+
 inline fn path_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "invalid selector"; } return tree::message(rc); }
-fn initial(c: u8) -> bool { return c == 95 || c >= 128 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
-fn step(q: const u8[:], i: i64&, name: u8[>..]&, wild: bool&, index: bool&) -> bool {
+
+inline fn initial(c: u8) -> bool { return c == 95 || c >= 128 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
+
+inline fn step(q: const u8[:], i: i64&, name: u8[>..]&, wild: bool&, index: bool&) -> bool {
     name.clear(); wild = false; index = false;
     let dot = q[i] == 46; if !dot && q[i] != 91 { return false; } i += 1; if i == q.len { return false; }
     if q[i] == 42 { wild = true; i += 1; }
@@ -21,6 +25,19 @@ fn step(q: const u8[:], i: i64&, name: u8[>..]&, wild: bool&, index: bool&) -> b
     if !dot { if i >= q.len || q[i] != 93 { return false; } i += 1; }
     return true;
 }
+
+inline fn is_valid_query(query: const u8[:]) -> bool {
+    if query.len == 0 || query[0] != 36 { return false; }
+    var i: i64 = 1;
+    var name: u8[>..] = [];
+    var wild = false;
+    var index = false;
+    while i < query.len {
+        if !step(query, i, name, wild, index) { return false; }
+    }
+    return true;
+}
+
 fn select_nodes(src: const u8[:], query: const u8[:], limit: i64, out: Match[>..]&, path: u8[>..]&, offset: i64&) -> i64 {
     var nodes: tree::Node[>..] = []; var keys = str("");
     let rc = tree::parse(src, limit, nodes, keys, path, offset); if rc != 0 { return rc; }
@@ -44,4 +61,27 @@ fn select_nodes(src: const u8[:], query: const u8[:], limit: i64, out: Match[>..
     }
     for id in ids { out.push(Match { start: nodes[id].start, stop: nodes[id].stop }); }
     offset = query.len; return 0;
+}
+
+inline fn select_first(src: const u8[:], query: const u8[:], limit: i64) -> i64, i64, i64 {
+    var out: Match[>..] = [];
+    var path: u8[>..] = [];
+    var off: i64 = 0;
+    let rc = select_nodes(src, query, limit, out, path, off);
+    if rc != 0 || out.len == 0 { return -1, -1, rc; }
+    return out[0].start, out[0].stop, 0;
+}
+
+inline fn exists(src: const u8[:], query: const u8[:], limit: i64) -> bool {
+    let lo, _, rc = select_first(src, query, limit);
+    return rc == 0 && lo >= 0;
+}
+
+inline fn count_matches(src: const u8[:], query: const u8[:], limit: i64) -> i64, i64 {
+    var out: Match[>..] = [];
+    var path: u8[>..] = [];
+    var off: i64 = 0;
+    let rc = select_nodes(src, query, limit, out, path, off);
+    if rc != 0 { return 0, rc; }
+    return out.len, 0;
 }
