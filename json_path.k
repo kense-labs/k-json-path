@@ -2,7 +2,7 @@ namespace json_path;
 import std;
 import .internal.tree;
 struct Match { start: i64, stop: i64 }
-fn path_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "invalid selector"; } return tree::message(rc); }
+inline fn path_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "invalid selector"; } return tree::message(rc); }
 fn initial(c: u8) -> bool { return c == 95 || c >= 128 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122); }
 fn step(q: const u8[:], i: i64&, name: u8[>..]&, wild: bool&, index: bool&) -> bool {
     name.clear(); wild = false; index = false;
